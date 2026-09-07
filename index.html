@@ -3519,14 +3519,23 @@
                 if (!bgIntroMusic || introMusicStopped) return;
                 bgIntroMusic.play().catch(() => {
                     // Sebagian besar browser memblokir autoplay dengan suara sebelum
-                    // ada interaksi pengguna. Jika gagal, coba lagi begitu pengguna
-                    // melakukan interaksi pertama (klik/tap/tombol) di halaman ini.
-                    const resumeOnInteraction = () => {
-                        if (introMusicStopped) return;
-                        bgIntroMusic.play().catch(() => {});
+                    // ada interaksi pengguna. Catatan penting: Chrome di Android HANYA
+                    // menganggap event "click"/"touchend" (saat jari diangkat) sebagai
+                    // izin sah untuk memutar audio — BUKAN "pointerdown"/"touchstart"
+                    // (saat jari baru menyentuh layar). Karena itu kita dengarkan
+                    // "click" dan "touchend", dan tetap mencoba lagi di setiap
+                    // interaksi berikutnya sampai benar-benar berhasil (tidak berhenti
+                    // di satu kali percobaan saja).
+                    const tryPlayOnInteraction = () => {
+                        if (introMusicStopped) { removeUnlockListeners(); return; }
+                        bgIntroMusic.play().then(removeUnlockListeners).catch(() => {});
                     };
-                    ['pointerdown', 'keydown'].forEach(evt => {
-                        document.addEventListener(evt, resumeOnInteraction, { once: true });
+                    const unlockEvents = ['click', 'touchend', 'keydown'];
+                    function removeUnlockListeners() {
+                        unlockEvents.forEach(evt => document.removeEventListener(evt, tryPlayOnInteraction, true));
+                    }
+                    unlockEvents.forEach(evt => {
+                        document.addEventListener(evt, tryPlayOnInteraction, true);
                     });
                 });
             }
@@ -3548,11 +3557,15 @@
             window.playMenuGameOverMusic = function () {
                 if (!menuGameOverMusic) return;
                 menuGameOverMusic.play().catch(() => {
-                    const resumeOnInteraction = () => {
-                        menuGameOverMusic.play().catch(() => {});
+                    const tryPlayOnInteraction = () => {
+                        menuGameOverMusic.play().then(removeUnlockListeners).catch(() => {});
                     };
-                    ['pointerdown', 'keydown'].forEach(evt => {
-                        document.addEventListener(evt, resumeOnInteraction, { once: true });
+                    const unlockEvents = ['click', 'touchend', 'keydown'];
+                    function removeUnlockListeners() {
+                        unlockEvents.forEach(evt => document.removeEventListener(evt, tryPlayOnInteraction, true));
+                    }
+                    unlockEvents.forEach(evt => {
+                        document.addEventListener(evt, tryPlayOnInteraction, true);
                     });
                 });
             };
@@ -3572,11 +3585,15 @@
             window.playGameplayMusic = function () {
                 if (!gameplayMusic) return;
                 gameplayMusic.play().catch(() => {
-                    const resumeOnInteraction = () => {
-                        gameplayMusic.play().catch(() => {});
+                    const tryPlayOnInteraction = () => {
+                        gameplayMusic.play().then(removeUnlockListeners).catch(() => {});
                     };
-                    ['pointerdown', 'keydown'].forEach(evt => {
-                        document.addEventListener(evt, resumeOnInteraction, { once: true });
+                    const unlockEvents = ['click', 'touchend', 'keydown'];
+                    function removeUnlockListeners() {
+                        unlockEvents.forEach(evt => document.removeEventListener(evt, tryPlayOnInteraction, true));
+                    }
+                    unlockEvents.forEach(evt => {
+                        document.addEventListener(evt, tryPlayOnInteraction, true);
                     });
                 });
             };
