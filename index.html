@@ -3683,10 +3683,14 @@
             }, 180);
 
             if (coverStartBtn) {
-                coverStartBtn.onclick = () => switchScreen(coverScreen, storyScreen);
+                coverStartBtn.onclick = () => {
+                    playIntroMusic();
+                    switchScreen(coverScreen, storyScreen);
+                };
             }
             if (coverFullscreenBtn) {
                 coverFullscreenBtn.onclick = () => {
+                    playIntroMusic();
                     toggleFullscreen();
                 };
             }
